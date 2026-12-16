@@ -1,0 +1,83 @@
+{
+  "mappings": [
+    {
+      "name": "Rate limited",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPath": "/v1/chat/completions",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.messages[1].content",
+              "contains": "mock:rate-limit"
+            }
+          }
+        ]
+      },
+      "response": {
+        "status": 429,
+        "headers": {
+          "Content-Type": "application/json",
+          "Retry-After": "3"
+        },
+        "jsonBody": {
+          "error": {
+            "message": "Rate limit reached",
+            "type": "mock_error"
+          }
+        }
+      },
+      "scenarioName": "mock:rate-limit",
+      "requiredScenarioState": "Started",
+      "newScenarioState": "Allowed"
+    },
+    {
+      "name": "Allowed after the wait",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPath": "/v1/chat/completions",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.messages[1].content",
+              "contains": "mock:rate-limit"
+            }
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "mock",
+          "object": "chat.completion",
+          "created": 1,
+          "model": "mock",
+          "choices": [
+            {
+              "index": 0,
+              "finish_reason": "stop",
+              "message": {
+                "role": "assistant",
+                "content": "{\"category\": \"payments\", \"priority\": \"high\", \"summary\": \"Mock answer: customer was charged twice and wants a refund.\"}",
+                "refusal": null
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 1,
+            "completion_tokens": 1,
+            "total_tokens": 2
+          }
+        }
+      },
+      "scenarioName": "mock:rate-limit",
+      "requiredScenarioState": "Allowed",
+      "newScenarioState": "Started"
+    }
+  ]
+}

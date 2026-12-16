@@ -3,6 +3,7 @@
   <Project Path="TicketService.Api.UnitTests/TicketService.Api.UnitTests.csproj" />
   <Project Path="TicketService.Api/TicketService.Api.csproj" />
   <Project Path="TicketService.DB/TicketService.DB.csproj" />
+  <Project Path="TicketService.EnrichmentConsumer.UnitTests/TicketService.EnrichmentConsumer.UnitTests.csproj" />
   <Project Path="TicketService.EnrichmentConsumer/TicketService.EnrichmentConsumer.csproj" />
   <Project Path="TicketService.Models/TicketService.Models.csproj" />
 </Solution>

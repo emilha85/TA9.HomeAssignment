@@ -18,6 +18,7 @@
 
   <ItemGroup>
     <None Include="..\TicketService.DB\schema.sql" Link="schema.sql" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\openai-mock\mappings\*.json" LinkBase="openai-mock" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

@@ -14,13 +14,16 @@ namespace TicketService.EnrichmentConsumer;
 
 public static class EnrichmentExtensions
 {
-    private const string ApiKeySetting = "OpenAI:ApiKey";
+    private const string ApiKeySetting = "OPENAI_API_KEY";
+    private const string EndpointSetting = "OpenAI:Endpoint";
+    private const string MockEndpointSetting = "OpenAI:MockEndpoint";
 
     private static readonly TimeSpan MaxProcessingTime = TimeSpan.FromMinutes(10);
 
     public static IServiceCollection AddTicketEnrichment(this IServiceCollection services, IConfiguration configuration)
     {
-        if (string.IsNullOrEmpty(configuration[ApiKeySetting]))
+        var useMock = IsMissing(configuration, ApiKeySetting);
+        if (useMock && IsMissing(configuration, MockEndpointSetting))
         {
             return services;
         }
@@ -32,7 +35,9 @@ public static class EnrichmentExtensions
             options.BackgroundServiceExceptionBehavior = BackgroundServiceExceptionBehavior.Ignore);
         services.AddSingleton(settings);
         services.AddOpenAiResilience(settings);
-        services.AddSingleton(_ => CreateChatClient(configuration));
+        services.AddSingleton(_ => useMock
+            ? CreateChatClient(configuration, apiKey: "mock", MockEndpointSetting)
+            : CreateChatClient(configuration, Required(configuration, ApiKeySetting), EndpointSetting));
         services.AddSingleton<ITicketEnricher, OpenAiTicketEnricher>();
         services.AddScoped<TicketEnrichmentHandler>();
 
@@ -41,12 +46,16 @@ public static class EnrichmentExtensions
             .AddTicketConsumer(bootstrapServers, "ticket-enrichment-retry", EnrichmentTopics.Retry, settings.RetryDelay);
     }
 
-    public static void WarnIfEnrichmentIsDisabled(this IHost host)
+    public static void WarnIfOpenAiIsNotUsed(this IHost host)
     {
-        if (host.Services.GetService<ITicketEnricher>() is null)
+        var configuration = host.Services.GetRequiredService<IConfiguration>();
+        if (IsMissing(configuration, ApiKeySetting))
         {
+            var fallback = IsMissing(configuration, MockEndpointSetting)
+                ? "tickets will not be enriched"
+                : $"tickets are enriched by the mock at {configuration[MockEndpointSetting]}";
             host.Services.GetRequiredService<ILogger<TicketConsumer>>()
-                .LogWarning("Setting '{Setting}' is missing, so tickets will not be enriched", ApiKeySetting);
+                .LogWarning("{Setting} is not set, so {Fallback}", ApiKeySetting, fallback);
         }
     }
 
@@ -63,12 +72,12 @@ public static class EnrichmentExtensions
             provider.GetRequiredService<IServiceScopeFactory>(),
             provider.GetRequiredService<ILogger<TicketConsumer>>()));
 
-    private static ChatClient CreateChatClient(IConfiguration configuration) => new(
+    private static ChatClient CreateChatClient(IConfiguration configuration, string apiKey, string endpointSetting) => new(
         Required(configuration, "OpenAI:Model"),
-        new ApiKeyCredential(Required(configuration, ApiKeySetting)),
+        new ApiKeyCredential(apiKey),
         new OpenAIClientOptions
         {
-            Endpoint = new Uri(Required(configuration, "OpenAI:Endpoint")),
+            Endpoint = new Uri(Required(configuration, endpointSetting)),
             RetryPolicy = new ClientRetryPolicy(maxRetries: 0)
         });
 
@@ -81,6 +90,9 @@ public static class EnrichmentExtensions
             EnableAutoCommit = false,
             MaxPollIntervalMs = (int)maxPollInterval.TotalMilliseconds
         }).Build();
+
+    private static bool IsMissing(IConfiguration configuration, string name) =>
+        string.IsNullOrWhiteSpace(configuration[name]);
 
     private static string Required(IConfiguration configuration, string name) =>
         configuration[name] ?? throw new InvalidOperationException($"Setting '{name}' is missing.");

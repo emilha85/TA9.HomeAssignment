@@ -57,6 +57,13 @@ services:
       kafka:
         condition: service_healthy
 
+  openai-mock:
+    image: wiremock/wiremock:3.13.3
+    ports:
+      - "127.0.0.1:8081:8080"
+    volumes:
+      - ./openai-mock/mappings:/home/wiremock/mappings:ro
+
   api:
     build:
       context: .
@@ -65,7 +72,9 @@ services:
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__Tickets: Host=postgres;Port=5432;Database=tickets;Username=tickets;Password=tickets;Timeout=5
       Kafka__BootstrapServers: kafka:9092
-      OpenAI__ApiKey: ${OPENAI_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OpenAI__MockEndpoint: http://openai-mock:8080/v1
+      Enrichment__RetryDelay: "00:00:30"
     ports:
       - "127.0.0.1:8080:8080"
     depends_on:
@@ -73,6 +82,8 @@ services:
         condition: service_healthy
       kafka-topics:
         condition: service_completed_successfully
+      openai-mock:
+        condition: service_started
 
 volumes:
   kafka-data:

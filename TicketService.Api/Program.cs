@@ -20,7 +20,7 @@ builder.Services.AddSwaggerGen(options => options.SchemaFilter<TicketExampleFilt
 var app = builder.Build();
 
 app.StartTicketEventPublisher();
-app.WarnIfEnrichmentIsDisabled();
+app.WarnIfOpenAiIsNotUsed();
 
 app.UseExceptionHandler(new ExceptionHandlerOptions
 {

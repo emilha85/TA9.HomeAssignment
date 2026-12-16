@@ -1,0 +1,32 @@
+{
+  "mappings": [
+    {
+      "name": "Wrong API key",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPath": "/v1/chat/completions",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.messages[1].content",
+              "contains": "mock:wrong-key"
+            }
+          }
+        ]
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "error": {
+            "message": "Incorrect API key provided",
+            "type": "mock_error"
+          }
+        }
+      }
+    }
+  ]
+}

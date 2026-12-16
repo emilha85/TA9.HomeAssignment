@@ -1,0 +1,32 @@
+{
+  "mappings": [
+    {
+      "name": "Outage",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPath": "/v1/chat/completions",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.messages[1].content",
+              "contains": "mock:outage"
+            }
+          }
+        ]
+      },
+      "response": {
+        "status": 503,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "error": {
+            "message": "The server is overloaded",
+            "type": "mock_error"
+          }
+        }
+      }
+    }
+  ]
+}

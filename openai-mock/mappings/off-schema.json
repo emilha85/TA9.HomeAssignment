@@ -1,0 +1,48 @@
+{
+  "mappings": [
+    {
+      "name": "Unknown category",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPath": "/v1/chat/completions",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.messages[1].content",
+              "contains": "mock:off-schema"
+            }
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "mock",
+          "object": "chat.completion",
+          "created": 1,
+          "model": "mock",
+          "choices": [
+            {
+              "index": 0,
+              "finish_reason": "stop",
+              "message": {
+                "role": "assistant",
+                "content": "{\"category\": \"pizza\", \"priority\": \"high\", \"summary\": \"Customer was charged twice.\"}",
+                "refusal": null
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 1,
+            "completion_tokens": 1,
+            "total_tokens": 2
+          }
+        }
+      }
+    }
+  ]
+}
