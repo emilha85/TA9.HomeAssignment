@@ -13,6 +13,7 @@ public static class DatabaseServiceCollectionExtensions
             ?? throw new InvalidOperationException("Connection string 'Tickets' is missing.");
 
         services.AddDbContext<TicketDbContext>(options => options.UseNpgsql(connectionString));
+        services.AddDatabaseResilience();
 
         return services.AddScoped<ITicketRepository, TicketRepository>();
     }

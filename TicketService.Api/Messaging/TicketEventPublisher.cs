@@ -1,19 +1,24 @@
 using System.Text;
 using System.Text.Json;
 using Confluent.Kafka;
+using Polly;
 using TicketService.Models.Entities;
 using TicketService.Models.Interfaces;
 using TicketService.Models.Messages;
 
 namespace TicketService.Api.Messaging;
 
-public class TicketEventPublisher(IProducer<string, byte[]> producer, ILogger<TicketEventPublisher> logger) : ITicketEventPublisher
+public class TicketEventPublisher(
+    IProducer<string, byte[]> producer,
+    [FromKeyedServices(KafkaResilience.PipelineName)] ResiliencePipeline pipeline,
+    ILogger<TicketEventPublisher> logger) : ITicketEventPublisher
 {
     public async Task PublishNewTicketAsync(Ticket ticket)
     {
         try
         {
-            await producer.ProduceAsync(NewTicketArrived.Topic, ToMessage(ticket));
+            await pipeline.ExecuteAsync(async _ =>
+                await producer.ProduceAsync(NewTicketArrived.Topic, ToMessage(ticket)));
         }
         catch (KafkaException exception)
         {

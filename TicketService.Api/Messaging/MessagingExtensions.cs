@@ -5,7 +5,7 @@ namespace TicketService.Api.Messaging;
 
 public static class MessagingExtensions
 {
-    private const int PublishTimeoutMs = 3000;
+    private const int PublishAttemptTimeoutMs = 1500;
 
     public static IServiceCollection AddTicketEventPublisher(this IServiceCollection services, IConfiguration configuration)
     {
@@ -15,6 +15,8 @@ public static class MessagingExtensions
         services.AddSingleton(provider => CreateProducer(
             bootstrapServers,
             provider.GetRequiredService<ILogger<TicketEventPublisher>>()));
+
+        services.AddKafkaResilience();
 
         return services.AddSingleton<ITicketEventPublisher, TicketEventPublisher>();
     }
@@ -30,7 +32,7 @@ public static class MessagingExtensions
             ClientId = "ticket-service-api",
             Acks = Acks.All,
             EnableIdempotence = true,
-            MessageTimeoutMs = PublishTimeoutMs
+            MessageTimeoutMs = PublishAttemptTimeoutMs
         };
 
         return new ProducerBuilder<string, byte[]>(config)
