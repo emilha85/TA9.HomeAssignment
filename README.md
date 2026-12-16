@@ -38,6 +38,26 @@ The AI sorts tickets for a payments app. Its instructions, categories and priori
 
 The ticket text is sent to OpenAI as written. A real product should remove sensitive data, such as card numbers, first.
 
+### When enrichment fails
+
+Customers never get an error because of the AI. Each OpenAI call may take up to 30 seconds and is tried up to 3 times.
+After that:
+
+| Problem                                            | What happens                                                  |
+|----------------------------------------------------|---------------------------------------------------------------|
+| OpenAI is slow, down or limiting requests          | Moved to `tickets.enrichment-retry`, tried again in 5 minutes |
+| The API key or model is wrong                      | Same, so tickets recover once the setting is fixed            |
+| Still failing after 288 attempts, about a day      | Marked `failed`                                               |
+| The answer is invalid, cut off or refused          | Marked `failed`                                               |
+| OpenAI rejects the request, such as a long text    | Marked `failed` without more attempts                         |
+| Postgres or Kafka is down                          | The message stays in Kafka until they are back                |
+| The message is unreadable or its ticket is unknown | Moved to `tickets.dead-letter`                                |
+
+The status, number of attempts and last error are in the `ticket_enrichments` table. The limits are in the `Enrichment`
+section of `TicketService.Api/appsettings.json`.
+
+Known gap: if Kafka is down while a ticket is being created, the ticket is saved but not enriched.
+
 ## See the published Kafka messages
 
 ```bash

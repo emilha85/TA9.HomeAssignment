@@ -44,14 +44,31 @@ public class TicketRepository(
     public async Task SaveEnrichmentAsync(string ticketId, EnrichmentResult result, CancellationToken cancellationToken) =>
         await pipeline.ExecuteAsync(
             async token => await db.TicketEnrichments
-                .Where(enrichment => enrichment.TicketId == ticketId)
+                .Where(enrichment => enrichment.TicketId == ticketId && enrichment.Status != EnrichmentStatus.Completed)
                 .ExecuteUpdateAsync(
                     update => update
                         .SetProperty(enrichment => enrichment.Status, EnrichmentStatus.Completed)
                         .SetProperty(enrichment => enrichment.Category, result.Category)
                         .SetProperty(enrichment => enrichment.Priority, result.Priority)
                         .SetProperty(enrichment => enrichment.Summary, result.Summary)
+                        .SetProperty(enrichment => enrichment.Attempts, enrichment => enrichment.Attempts + 1)
                         .SetProperty(enrichment => enrichment.CompletedAt, DateTimeOffset.UtcNow),
+                    token),
+            cancellationToken);
+
+    public async Task SaveFailureAsync(
+        string ticketId,
+        EnrichmentStatus status,
+        string error,
+        CancellationToken cancellationToken) =>
+        await pipeline.ExecuteAsync(
+            async token => await db.TicketEnrichments
+                .Where(enrichment => enrichment.TicketId == ticketId && enrichment.Status == EnrichmentStatus.Pending)
+                .ExecuteUpdateAsync(
+                    update => update
+                        .SetProperty(enrichment => enrichment.Status, status)
+                        .SetProperty(enrichment => enrichment.Attempts, enrichment => enrichment.Attempts + 1)
+                        .SetProperty(enrichment => enrichment.LastError, error),
                     token),
             cancellationToken);
 

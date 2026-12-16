@@ -46,9 +46,13 @@ services:
 
   kafka-topics:
     image: apache/kafka:4.3.2
-    command: >
-      /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092
-      --create --if-not-exists --topic tickets.new-ticket-arrived --partitions 3 --replication-factor 1
+    entrypoint: ["/bin/bash", "-ec"]
+    command:
+      - |
+        for topic in tickets.new-ticket-arrived tickets.enrichment-retry tickets.dead-letter; do
+          /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 \
+            --create --if-not-exists --topic "$$topic" --partitions 3 --replication-factor 1
+        done
     depends_on:
       kafka:
         condition: service_healthy

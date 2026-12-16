@@ -10,10 +10,12 @@
     <PackageReference Include="Confluent.Kafka" Version="2.16.0" />
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.16" />
     <PackageReference Include="OpenAI" Version="2.15.0" />
+    <PackageReference Include="Polly.Extensions" Version="8.9.1" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\TicketService.Models\TicketService.Models.csproj" />
+    <ProjectReference Include="..\TicketService.DB\TicketService.DB.csproj" />
   </ItemGroup>
 
 </Project>
