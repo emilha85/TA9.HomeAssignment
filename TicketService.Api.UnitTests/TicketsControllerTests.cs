@@ -84,7 +84,7 @@ public class TicketsControllerTests
             Enrichment = new TicketEnrichment
             {
                 Status = EnrichmentStatus.Completed,
-                Category = "Duplicate charge",
+                Category = TicketCategory.Payments,
                 Priority = TicketPriority.High,
                 Summary = "Customer was charged twice."
             }
@@ -96,7 +96,7 @@ public class TicketsControllerTests
         var ok = Assert.IsType<OkObjectResult>(result.Result);
         Assert.Equal(TicketResponse.From(ticket), ok.Value);
         var enrichment = Assert.IsType<TicketResponse>(ok.Value).Enrichment;
-        Assert.Equal("Duplicate charge", enrichment.Category);
+        Assert.Equal(TicketCategory.Payments, enrichment.Category);
         Assert.Equal(TicketPriority.High, enrichment.Priority);
         Assert.Equal("Customer was charged twice.", enrichment.Summary);
     }

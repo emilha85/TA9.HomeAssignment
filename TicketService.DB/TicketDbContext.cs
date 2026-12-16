@@ -12,6 +12,7 @@ public class TicketDbContext(DbContextOptions<TicketDbContext> options) : DbCont
     protected override void ConfigureConventions(ModelConfigurationBuilder configuration)
     {
         configuration.Properties<EnrichmentStatus>().HaveConversion<SnakeCaseEnumConverter<EnrichmentStatus>>();
+        configuration.Properties<TicketCategory>().HaveConversion<SnakeCaseEnumConverter<TicketCategory>>();
         configuration.Properties<TicketPriority>().HaveConversion<SnakeCaseEnumConverter<TicketPriority>>();
     }
 

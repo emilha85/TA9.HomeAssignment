@@ -1,6 +1,7 @@
 using System.Text;
 using Confluent.Kafka;
 using Confluent.Kafka.Admin;
+using DotNet.Testcontainers.Builders;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
@@ -16,7 +17,7 @@ public sealed class TicketApiFixture : IAsyncLifetime
     private const int PartitionCount = 3;
 
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:17-alpine")
-        .WithResourceMapping(new FileInfo("schema.sql"), "/docker-entrypoint-initdb.d/")
+        .WithResourceMapping(FilePath.Of("schema.sql"), DirectoryPath.Of("/docker-entrypoint-initdb.d/"))
         .Build();
 
     private readonly KafkaContainer _kafka = new KafkaBuilder("apache/kafka:4.3.2").Build();
@@ -47,7 +48,8 @@ public sealed class TicketApiFixture : IAsyncLifetime
     public WebApplicationFactory<Program> CreateApi(string? database = null, string? kafka = null) =>
         new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder
             .UseSetting("ConnectionStrings:Tickets", database ?? DatabaseConnectionString)
-            .UseSetting("Kafka:BootstrapServers", kafka ?? KafkaBootstrapServers));
+            .UseSetting("Kafka:BootstrapServers", kafka ?? KafkaBootstrapServers)
+            .UseSetting("OpenAI:ApiKey", ""));
 
     public async Task<T> QueryDatabaseAsync<T>(Func<TicketDbContext, Task<T>> query)
     {

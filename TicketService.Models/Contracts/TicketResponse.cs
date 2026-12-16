@@ -19,7 +19,7 @@ public record TicketResponse(
 }
 
 public record EnrichmentResponse(
-    string? Category,
+    TicketCategory? Category,
     TicketPriority? Priority,
     string? Summary)
 {

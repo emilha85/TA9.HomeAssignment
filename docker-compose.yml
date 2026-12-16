@@ -61,6 +61,7 @@ services:
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__Tickets: Host=postgres;Port=5432;Database=tickets;Username=tickets;Password=tickets;Timeout=5
       Kafka__BootstrapServers: kafka:9092
+      OpenAI__ApiKey: ${OPENAI_API_KEY:-}
     ports:
       - "127.0.0.1:8080:8080"
     depends_on:

@@ -3,6 +3,7 @@
   <ItemGroup>
     <ProjectReference Include="..\TicketService.DB\TicketService.DB.csproj" />
     <ProjectReference Include="..\TicketService.Models\TicketService.Models.csproj" />
+    <ProjectReference Include="..\TicketService.EnrichmentConsumer\TicketService.EnrichmentConsumer.csproj" />
   </ItemGroup>
 
   <ItemGroup>

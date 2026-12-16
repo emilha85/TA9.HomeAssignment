@@ -4,11 +4,13 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using TicketService.Api.Infrastructure;
 using TicketService.Api.Messaging;
 using TicketService.DB;
+using TicketService.EnrichmentConsumer;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddTicketDatabase(builder.Configuration);
 builder.Services.AddTicketEventPublisher(builder.Configuration);
+builder.Services.AddTicketEnrichment(builder.Configuration);
 builder.Services.AddControllers().AddJsonOptions(options =>
     options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseLower)));
 builder.Services.AddProblemDetails();
@@ -18,6 +20,7 @@ builder.Services.AddSwaggerGen(options => options.SchemaFilter<TicketExampleFilt
 var app = builder.Build();
 
 app.StartTicketEventPublisher();
+app.WarnIfEnrichmentIsDisabled();
 
 app.UseExceptionHandler(new ExceptionHandlerOptions
 {

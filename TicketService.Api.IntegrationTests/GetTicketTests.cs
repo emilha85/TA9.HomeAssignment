@@ -17,7 +17,7 @@ public class GetTicketTests(TicketApiFixture fixture)
         await SaveTicketAsync(new TicketEnrichment
         {
             Status = EnrichmentStatus.Completed,
-            Category = "Duplicate charge",
+            Category = TicketCategory.AccountAccess,
             Priority = TicketPriority.High,
             Summary = "Customer was charged twice."
         });
@@ -28,7 +28,7 @@ public class GetTicketTests(TicketApiFixture fixture)
         Assert.Equal("Charged twice", ticket.GetProperty("subject").GetString());
         Assert.Equal("I see two charges.", ticket.GetProperty("message").GetString());
         var enrichment = ticket.GetProperty("enrichment");
-        Assert.Equal("Duplicate charge", enrichment.GetProperty("category").GetString());
+        Assert.Equal("account_access", enrichment.GetProperty("category").GetString());
         Assert.Equal("high", enrichment.GetProperty("priority").GetString());
         Assert.Equal("Customer was charged twice.", enrichment.GetProperty("summary").GetString());
     }

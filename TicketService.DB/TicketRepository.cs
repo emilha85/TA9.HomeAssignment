@@ -2,7 +2,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using Polly;
+using TicketService.Models.Contracts;
 using TicketService.Models.Entities;
+using TicketService.Models.Enums;
 using TicketService.Models.Interfaces;
 
 namespace TicketService.DB;
@@ -38,6 +40,20 @@ public class TicketRepository(
             },
             cancellationToken);
     }
+
+    public async Task SaveEnrichmentAsync(string ticketId, EnrichmentResult result, CancellationToken cancellationToken) =>
+        await pipeline.ExecuteAsync(
+            async token => await db.TicketEnrichments
+                .Where(enrichment => enrichment.TicketId == ticketId)
+                .ExecuteUpdateAsync(
+                    update => update
+                        .SetProperty(enrichment => enrichment.Status, EnrichmentStatus.Completed)
+                        .SetProperty(enrichment => enrichment.Category, result.Category)
+                        .SetProperty(enrichment => enrichment.Priority, result.Priority)
+                        .SetProperty(enrichment => enrichment.Summary, result.Summary)
+                        .SetProperty(enrichment => enrichment.CompletedAt, DateTimeOffset.UtcNow),
+                    token),
+            cancellationToken);
 
     private async Task<bool> InsertAsync(Ticket ticket, CancellationToken cancellationToken)
     {

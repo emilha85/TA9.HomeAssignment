@@ -7,6 +7,7 @@ Support ticket service with AI enrichment.
 | Project                              | Purpose                                                        |
 |--------------------------------------|----------------------------------------------------------------|
 | `TicketService.Api`                  | Accepts tickets, publishes events and returns tickets          |
+| `TicketService.EnrichmentConsumer`   | Enriches new tickets with OpenAI, inside the API process       |
 | `TicketService.DB`                   | Postgres access: context, repository and table definitions     |
 | `TicketService.Models`               | Entities, enums, interfaces, request/response and Kafka models |
 | `TicketService.Api.UnitTests`        | Fast tests with no external services                           |
@@ -14,11 +15,28 @@ Support ticket service with AI enrichment.
 
 ## Run everything in Docker
 
+Create a `.env` file in this folder with your OpenAI API key. Git ignores it:
+
+```
+OPENAI_API_KEY=your-key
+```
+
+Without a key everything still runs, but tickets are not enriched.
+
 ```bash
 docker compose up --build
 ```
 
 Swagger: http://localhost:8080/swagger
+
+Create a ticket, wait a few seconds and fetch it to see its category, priority and summary.
+
+## AI enrichment
+
+The AI sorts tickets for a payments app. Its instructions, categories and priority rules are in
+`TicketService.EnrichmentConsumer/EnrichmentPrompt.cs`.
+
+The ticket text is sent to OpenAI as written. A real product should remove sensitive data, such as card numbers, first.
 
 ## See the published Kafka messages
 
