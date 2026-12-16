@@ -1,0 +1,40 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using TicketService.Api.Infrastructure;
+using TicketService.Api.Messaging;
+using TicketService.DB;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddTicketDatabase(builder.Configuration);
+builder.Services.AddTicketEventPublisher(builder.Configuration);
+builder.Services.AddControllers().AddJsonOptions(options =>
+    options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseLower)));
+builder.Services.AddProblemDetails();
+builder.Services.AddHealthChecks().AddDbContextCheck<TicketDbContext>();
+builder.Services.AddSwaggerGen(options => options.SchemaFilter<TicketExampleFilter>());
+
+var app = builder.Build();
+
+app.StartTicketEventPublisher();
+
+app.UseExceptionHandler(new ExceptionHandlerOptions
+{
+    StatusCodeSelector = exception => DatabaseErrors.IsUnavailable(exception)
+        ? StatusCodes.Status503ServiceUnavailable
+        : StatusCodes.Status500InternalServerError
+});
+app.UseStatusCodePages();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
+app.MapControllers();
+app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
+app.MapHealthChecks("/health/ready");
+
+app.Run();
