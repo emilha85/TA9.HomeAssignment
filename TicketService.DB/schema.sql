@@ -1,8 +1,8 @@
 CREATE TABLE tickets (
-    id         varchar(128)   PRIMARY KEY,
-    subject    varchar(200)   NOT NULL,
-    message    varchar(20000) NOT NULL,
-    created_at timestamptz    NOT NULL DEFAULT now()
+    id         varchar(128) PRIMARY KEY,
+    subject    text         NOT NULL,
+    message    text         NOT NULL,
+    created_at timestamptz  NOT NULL DEFAULT now()
 );
 
 CREATE TABLE ticket_enrichments (

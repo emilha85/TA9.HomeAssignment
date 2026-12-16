@@ -21,9 +21,12 @@ app.StartTicketEventPublisher();
 
 app.UseExceptionHandler(new ExceptionHandlerOptions
 {
-    StatusCodeSelector = exception => DatabaseErrors.IsUnavailable(exception)
-        ? StatusCodes.Status503ServiceUnavailable
-        : StatusCodes.Status500InternalServerError
+    StatusCodeSelector = exception => exception switch
+    {
+        BadHttpRequestException badRequest => badRequest.StatusCode,
+        _ when DatabaseErrors.IsUnavailable(exception) => StatusCodes.Status503ServiceUnavailable,
+        _ => StatusCodes.Status500InternalServerError
+    }
 });
 app.UseStatusCodePages();
 
